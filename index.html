@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101820" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Treino Pro" />
+    <title>Treino Pro Upper/Lower</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Upper/Lower Split</p>
+          <h1>Treino Pro</h1>
+        </div>
+        <button id="installHintBtn" class="icon-button" type="button" aria-label="Como instalar">
+          <span aria-hidden="true">+</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="today-panel">
+          <div>
+            <p class="eyebrow">Treino sugerido hoje</p>
+            <h2 id="todayWorkoutTitle">Carregando...</h2>
+            <p id="todayWorkoutMeta" class="muted"></p>
+          </div>
+          <button id="startTodayBtn" class="primary-button" type="button">Abrir</button>
+        </section>
+
+        <nav class="tabbar" aria-label="Navegação principal">
+          <button class="tab active" data-view="workout" type="button">Treino</button>
+          <button class="tab" data-view="history" type="button">Histórico</button>
+          <button class="tab" data-view="analysis" type="button">Evolução</button>
+          <button class="tab" data-view="guide" type="button">Guia</button>
+        </nav>
+
+        <section id="workoutView" class="view active">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Sessão</p>
+              <h2>Registrar treino</h2>
+            </div>
+            <select id="workoutSelect" aria-label="Escolher treino"></select>
+          </div>
+          <div id="workoutStats" class="metric-grid"></div>
+          <div id="exerciseList" class="exercise-list"></div>
+          <div id="inlineTimer" class="inline-timer">
+            <div>
+              <span class="timer-label">Descanso</span>
+              <strong id="inlineTimerDisplay">00:00</strong>
+              <small id="inlineTimerContext">Escolha uma série</small>
+            </div>
+            <div class="inline-timer-actions">
+              <button id="inlineTimerStartPause" class="secondary-button" type="button">Iniciar</button>
+              <button id="inlineTimerReset" class="secondary-button" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="sticky-actions">
+            <button id="saveSessionBtn" class="primary-button wide" type="button">Salvar sessão</button>
+          </div>
+        </section>
+
+        <section id="historyView" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Memória local</p>
+              <h2>Histórico gravado</h2>
+            </div>
+            <button id="exportBtn" class="secondary-button" type="button">Exportar</button>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+
+        <section id="analysisView" class="view">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Progressão</p>
+              <h2>Desempenho</h2>
+            </div>
+            <select id="chartExerciseSelect" aria-label="Escolher exercício para gráfico"></select>
+          </div>
+          <canvas id="performanceChart" height="210"></canvas>
+          <div id="balanceReport" class="report"></div>
+        </section>
+
+        <section id="guideView" class="view">
+          <div id="guideContent" class="guide-grid"></div>
+        </section>
+      </main>
+
+      <dialog id="installDialog">
+        <h2>Instalar no iPhone</h2>
+        <p>No Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início". O app salva tudo na memória do aparelho.</p>
+        <button class="primary-button wide" value="close" formmethod="dialog">Entendi</button>
+      </dialog>
+
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
