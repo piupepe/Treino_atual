@@ -208,6 +208,8 @@ let selectedWorkoutId = getSuggestedWorkout().id;
 let timerSeconds = 90;
 let timerTotal = 90;
 let timerInterval = null;
+let timerDeadline = 0;
+let sessionStart = 0;
 let timerContext = "Escolha uma série";
 let draft = loadDraft();
 
@@ -282,6 +284,12 @@ function init() {
   renderAnalysis();
   renderGuides();
   bindEvents();
+  const clock = document.createElement("div");
+  clock.className = "metric";
+  clock.setAttribute("role","timer");
+  $("#inlineTimer").before(clock);
+  const tick = () => { clock.textContent = "Tempo de sessão: " + formatTimer(sessionStart ? Math.floor((Date.now()-sessionStart)/1000) : 0); };
+  tick(); window.setInterval(tick,1000);
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("service-worker.js").catch(() => {});
   }
@@ -419,6 +427,7 @@ function switchView(view) {
 }
 
 function updateSet(exerciseId, setIndex, field, value) {
+  if (!sessionStart) sessionStart = Date.now();
   const workoutId = selectedWorkoutId;
   draft[workoutId] ||= {};
   draft[workoutId][exerciseId] ||= [];
@@ -433,6 +442,11 @@ function toggleSetDone(item, button) {
   button.classList.toggle("done", next);
   button.textContent = next ? "Concluída" : "Concluir set";
   renderWorkout();
+  if (next) {
+    timerContext = item.dataset.name + " · série " + (Number(item.dataset.set)+1);
+    setTimer(Number(item.dataset.rest));
+    startTimer();
+  }
 }
 
 function saveSession() {
@@ -460,10 +474,13 @@ function saveSession() {
     workoutId: workout.id,
     workoutName: workout.name,
     focus: workout.focus,
+    durationSeconds: sessionStart ? Math.round((Date.now()-sessionStart)/1000) : null,
     plannedSets: workout.exercises.reduce((sum, exercise) => sum + exercise.sets, 0),
     entries,
   };
   saveHistory([session, ...getHistory()]);
+  sessionStart = 0;
+  pauseTimer();
   delete draft[workout.id];
   persistDraft();
   renderWorkout();
@@ -487,8 +504,10 @@ function setTimer(seconds) {
 
 function startTimer() {
   if (timerInterval) return;
+  if (!timerSeconds) timerSeconds = timerTotal;
+  timerDeadline = Date.now() + timerSeconds * 1000;
   timerInterval = window.setInterval(() => {
-    timerSeconds = Math.max(0, timerSeconds - 1);
+    timerSeconds = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
     renderInlineTimer();
     if (timerSeconds === 0) {
       pauseTimer();
