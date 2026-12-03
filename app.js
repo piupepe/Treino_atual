@@ -205,6 +205,14 @@ const storageKey = "treino-pro-history-v2";
 const legacyStorageKey = "treino-pro-history-v1";
 const draftKey = "treino-pro-draft-v2";
 let selectedWorkoutId = getSuggestedWorkout().id;
+let audioContext;
+function unlockAudio() {
+  try { const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) return; audioContext ||= new Audio(); if (audioContext.state === "suspended") audioContext.resume().catch(()=>{}); } catch {}
+}
+function restChime() {
+  if (!audioContext || audioContext.state !== "running") return;
+  [660,880,1040].forEach((frequency,i)=>{ const t=audioContext.currentTime+i*0.2; const o=audioContext.createOscillator(); const g=audioContext.createGain(); o.frequency.value=frequency; g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18); o.connect(g); g.connect(audioContext.destination); o.start(t); o.stop(t+0.19); });
+}
 let timerSeconds = 90;
 let timerTotal = 90;
 let timerInterval = null;
@@ -503,6 +511,7 @@ function setTimer(seconds) {
 }
 
 function startTimer() {
+  unlockAudio();
   if (timerInterval) return;
   if (!timerSeconds) timerSeconds = timerTotal;
   timerDeadline = Date.now() + timerSeconds * 1000;
@@ -512,6 +521,7 @@ function startTimer() {
     if (timerSeconds === 0) {
       pauseTimer();
       showToast("Descanso finalizado.");
+      restChime();
       if (navigator.vibrate) navigator.vibrate([120, 80, 120]);
     }
   }, 1000);
