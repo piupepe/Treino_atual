@@ -109,93 +109,19 @@ const technique = {
   },
 };
 
-const workouts = [
-  {
-    id: "upper-a",
-    name: "Upper A",
-    focus: "Peito, Ombros e Tríceps",
-    day: "SEG",
-    minutes: 75,
-    distribution: { Peito: 11, Ombros: 7, Bíceps: 4, Tríceps: 6 },
-    exercises: [
-      ["Supino Reto (Barra)", 4, "6-8", "2-3 min", "8-9", "Composto principal - força máxima", "Peito"],
-      ["Supino Inclinado (Halteres)", 4, "8-10", "90s", "7-8", "Peitoral superior - amplitude completa", "Peito"],
-      ["Crucifixo (Máquina)", 3, "10-12", "60s", "7", "Isolamento peito - contração forte", "Peito"],
-      ["Desenvolvimento (Halteres)", 4, "6-8", "2 min", "8", "Ombros - movimento controlado", "Ombros"],
-      ["Elevação Lateral (Halteres)", 3, "12-15", "45s", "6-7", "Ombro lateral - sem balanço", "Ombros"],
-      ["Rosca Direta (Barra)", 4, "8-10", "90s", "7-8", "Bíceps - sem balanço", "Bíceps"],
-      ["Tríceps (Corda)", 3, "10-12", "60s", "7", "Extensão completa", "Tríceps"],
-      ["Tríceps (Rosca Francesa)", 3, "8-10", "60s", "7", "Isolamento tríceps - fase excêntrica", "Tríceps"],
-    ],
-  },
-  {
-    id: "lower-a",
-    name: "Lower A",
-    focus: "Pernas anteriores e Glúteos",
-    day: "TER",
-    minutes: 75,
-    distribution: { Quads: 11, Posterior: 4, Calf: 6 },
-    exercises: [
-      ["Leg Press 45° (Máquina)", 4, "6-8", "2-3 min", "8-9", "Força principal - 90° de amplitude", "Quads"],
-      ["Hack Squat", 4, "8-10", "90s", "7-8", "Quads - movimento controlado", "Quads"],
-      ["Leg Extension (Máquina)", 3, "10-12", "60s", "7", "Isolamento quadríceps - sem impulso", "Quads"],
-      ["Leg Curl Sentado", 4, "8-10", "90s", "7-8", "Posterior - contração máxima", "Posterior"],
-      ["Panturrilha Máquina (em pé)", 3, "12-15", "45s", "6-7", "Calf - amplitude completa", "Calf"],
-      ["Panturrilha Sentado", 3, "15-20", "45s", "6", "Calf adicional - isolamento", "Calf"],
-    ],
-  },
-  {
-    id: "upper-b",
-    name: "Upper B",
-    focus: "Costas, Bíceps e Deltóides",
-    day: "QUI",
-    minutes: 75,
-    distribution: { Costas: 15, Bíceps: 7, "Deltóides Posterior": 6 },
-    exercises: [
-      ["Remada Curvada (Barra)", 4, "6-8", "2-3 min", "8-9", "Composto principal - cotovelo próximo", "Costas"],
-      ["Remada Cavalo (Máquina)", 4, "8-10", "90s", "7-8", "Costas - amplitude completa", "Costas"],
-      ["Puxada Pronada (Lat)", 4, "8-10", "90s", "7-8", "Dorsal - movimento controlado", "Costas"],
-      ["Crucifixo Inverso (Máquina)", 3, "10-12", "60s", "7", "Deltóide posterior - pico de contração", "Deltóides Posterior"],
-      ["Face Pull (Corda)", 3, "12-15", "60s", "6-7", "Saúde do ombro - amplitude completa", "Deltóides Posterior"],
-      ["Rosca Inclinada (Halteres)", 4, "8-10", "90s", "7-8", "Bíceps - fase excêntrica controlada", "Bíceps"],
-      ["Rosca Concentrada (Dumbbell)", 3, "10-12", "60s", "7", "Bíceps isolado - contração máxima", "Bíceps"],
-    ],
-  },
-  {
-    id: "lower-b",
-    name: "Lower B",
-    focus: "Pernas e cadeia posterior",
-    day: "SAB",
-    minutes: 75,
-    distribution: { Posterior: 11, Quads: 11, Calf: 3 },
-    exercises: [
-      ["Agachamento Búlgaro (Halteres)", 4, "6-8", "2-3 min", "8-9", "Força unilateral - estabilidade", "Quads"],
-      ["Leg Press (Máquina)", 4, "8-10", "90s", "7-8", "Volume quads - movimento controlado", "Quads"],
-      ["Stiff Leg Deadlift (Barra)", 4, "6-8", "2 min", "8", "Posterior composto - amplitude limitada", "Posterior"],
-      ["Leg Curl (Máquina)", 3, "10-12", "60s", "7", "Posterior isolado - contração máxima", "Posterior"],
-      ["Extensora (Máquina)", 3, "10-12", "60s", "7", "Quads isolado - pico de contração", "Quads"],
-      ["Gêmeos Sentado (Máquina)", 3, "12-15", "45s", "6-7", "Calf - pico máximo de contração", "Calf"],
-    ],
-  },
-].map((workout) => ({
-  ...workout,
-  exercises: workout.exercises.map(([name, sets, reps, rest, rpe, notes, muscle], index) => ({
-    id: `${workout.id}-${index}`,
-    name,
-    sets,
-    reps,
-    rest,
-    rpe,
-    notes,
-    muscle,
-    technique: technique[name],
-  })),
-}));
-
+const planStart = Date.UTC(2026,11,3);
+function planDay(){ const d=new Date(); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-planStart)/86400000); }
+const workouts = [["upper-a-v3","Upper A","Peito, costas e antebraços",[["Supino máquina",4,"8-12",120,"Peito"],["Remada com apoio peitoral",4,"8-12",120,"Costas"],["Supino Inclinado (Halteres)",3,"10-12",120,"Peito"],["Remada baixa neutra",3,"10-12",90,"Costas"],["Elevação Lateral (Halteres)",3,"12-15",60,"Ombros"],["Rosca martelo",3,"10-12",60,"Bíceps"],["Tríceps (Corda)",3,"10-15",60,"Tríceps"],["Rosca inversa",3,"12-15",60,"Antebraços"]]],["lower-b-v3","Lower B","Pernas e abdômen",[["Leg Press 45° (Máquina)",3,"8-12",120,"Quads"],["Stiff com halteres",3,"8-12",120,"Posterior"],["Leg Curl (Máquina)",4,"10-15",90,"Posterior"],["Extensora (Máquina)",3,"10-15",60,"Quads"],["Elevação pélvica",3,"10-12",120,"Glúteos"],["Panturrilha Máquina (em pé)",4,"10-15",60,"Calf"],["Panturrilha Sentado",4,"15-20",60,"Calf"],["Abdominal máquina",3,"12-15",60,"Abdômen"],["Abdominal reverso",3,"12-15",60,"Abdômen"]]],["upper-c-v3","Upper C","Costas, peito, braços e panturrilhas",[["Remada articulada",4,"8-12",120,"Costas"],["Supino máquina",4,"8-12",120,"Peito"],["Puxada neutra",3,"10-12",90,"Costas"],["Crucifixo (Máquina)",3,"12-15",90,"Peito"],["Elevação Lateral (Halteres)",3,"12-15",60,"Ombros"],["Crucifixo Inverso (Máquina)",3,"12-15",60,"Ombros"],["Rosca Scott",3,"10-12",60,"Bíceps"],["Tríceps (Corda)",3,"10-15",60,"Tríceps"],["Flexão de punho",2,"15-20",60,"Antebraços"],["Panturrilha no leg press",4,"12-20",60,"Calf"]]]].map(([id,name,focus,rows])=>{
+ const distribution={}; const exercises=rows.map(([name,sets,reps,rest,muscle],i)=>{
+ const target=planDay()<14?Math.max(1,Math.round(sets*.75)):sets;
+ distribution[muscle]=(distribution[muscle]||0)+target;
+ return {id:id+"-"+i,name,sets:target,reps,rest:rest+"s",rpe:"7",notes:"3 repetições em reserva; não insista em dor no ombro.",muscle,technique:technique[name]||{do:"Movimento controlado, amplitude confortável e carga moderada.",avoid:"Não use impulso nem force amplitude dolorosa."}};
+ }); return {id,name,focus,day:"Ciclo de 5 dias",minutes:90,distribution,exercises};
+});
 const guides = [
   ["Antes do treino", ["Aquecimento geral: 5 min de bicicleta ou corrida leve", "Alongamento dinâmico: 5 min", "Aquecimento específico: 2 séries leves do primeiro exercício"]],
-  ["Durante", ["RPE 1-10 mede esforço; 10 é máximo", "Respeite o descanso entre séries", "Amplitude completa em todo exercício", "Contração de 1-2 segundos no pico"]],
-  ["Progressão", ["Semanas 1-2: força, reps 6-8, RPE 8-9", "Semanas 3-4: hipertrofia, reps 8-12, RPE 7-8", "Semana 5: deload, 50% do volume, RPE 5-6"]],
+  ["Durante", ["RPE 1-10 mede esforço; 10 é máximo", "Respeite o descanso entre séries", "Amplitude confortável, sem provocar dor no ombro", "Contração de 1-2 segundos no pico"]],
+  ["Progressão", ["Semanas 1-2: volume reduzido, RIR 3", "Semanas 3-4: progressão gradual se bem tolerada", "Semana 8: recuperação e reavaliação"]],
   ["Tracking", ["Anote todas as séries, reps e peso", "Procure aumentar 1-2 reps por semana", "Completou todas as reps: aumente peso na próxima", "Não bateu 6 reps: mantenha peso"]],
   ["Recuperação", ["Alongamento estático: 10 min depois", "Proteína + carboidrato no pós-treino", "Repouse 48h antes de repetir o mesmo grupo", "Durma 7-8h por noite"]],
   ["Nutrição", ["Proteína: 1.8-2.2g/kg", "Carboidrato: 3-4g/kg", "Gordura: 0.8-1g/kg", "Creatina: 5g/dia se já estiver usando"]],
@@ -250,11 +176,7 @@ function persistDraft() {
   localStorage.setItem(draftKey, JSON.stringify(draft));
 }
 
-function getSuggestedWorkout() {
-  const day = new Date().getDay();
-  const map = { 1: "upper-a", 2: "lower-a", 4: "upper-b", 6: "lower-b" };
-  return workouts.find((workout) => workout.id === map[day]) || workouts[0];
-}
+function getSuggestedWorkout() { const phase=((planDay()%5)+5)%5; return workouts[phase===0?2:phase===4?1:0]; }
 
 function getWorkout() {
   return workouts.find((workout) => workout.id === selectedWorkoutId);
@@ -305,7 +227,7 @@ function init() {
 
 function renderToday() {
   const workout = getSuggestedWorkout();
-  $("#todayWorkoutTitle").textContent = `${workout.name} - ${workout.focus}`;
+  $("#todayWorkoutTitle").textContent = ([1,3].includes(((planDay()%5)+5)%5) ? "Dia de recuperação — treino opcional somente se adequado" : `${workout.name} - ${workout.focus}`);
   $("#todayWorkoutMeta").textContent = `${workout.day} · ${workout.minutes} min · ${workout.exercises.reduce((sum, ex) => sum + ex.sets, 0)} séries`;
 }
 
