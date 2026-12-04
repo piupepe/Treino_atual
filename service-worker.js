@@ -1,4 +1,4 @@
-const cacheName = "treino-pro-v3-20261204-2";
+const cacheName = "treino-pro-v3-20261204-3";
 const assets = ["./", "index.html", "styles.css", "app.js", "manifest.json", "icon.svg", "guided.js", "guided.css"];
 self.addEventListener("install", event => event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets)).then(()=>self.skipWaiting())));
 self.addEventListener("activate", event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("treino-pro-")&&k!==cacheName).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
