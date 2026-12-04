@@ -618,3 +618,10 @@ dialog::backdrop {
     font-size: 0.7rem;
   }
 }
+
+/* V3: offline fallback and four-column set row */
+body {background-color:var(--bg);}
+.set-row {grid-template-columns: auto repeat(3,minmax(0,1fr));}
+.set-row input {min-width:0;width:100%;font-size:16px;}
+#shoulderPain {width:auto;}
+#recovery {max-width:100%;}
