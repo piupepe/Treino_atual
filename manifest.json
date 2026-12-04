@@ -1,7 +1,7 @@
 {
-  "name": "Treino Pro Upper/Lower",
-  "short_name": "Treino Pro",
-  "start_url": ".",
+  "name": "Treino Pro V3",
+  "short_name": "Treino V3",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#101820",
   "theme_color": "#101820",
@@ -13,5 +13,6 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "./"
 }
