@@ -113,9 +113,10 @@ const planStart = Date.UTC(2026,11,3);
 function planDay(){ const d=new Date(); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-planStart)/86400000); }
 const workouts = [["upper-a-v3","Upper A","Peito, costas e antebraços",[["Supino máquina",4,"8-12",120,"Peito"],["Remada com apoio peitoral",4,"8-12",120,"Costas"],["Supino Inclinado (Halteres)",3,"10-12",120,"Peito"],["Remada baixa neutra",3,"10-12",90,"Costas"],["Elevação Lateral (Halteres)",3,"12-15",60,"Ombros"],["Rosca martelo",3,"10-12",60,"Bíceps"],["Tríceps (Corda)",3,"10-15",60,"Tríceps"],["Rosca inversa",3,"12-15",60,"Antebraços"]]],["lower-b-v3","Lower B","Pernas e abdômen",[["Leg Press 45° (Máquina)",3,"8-12",120,"Quads"],["Stiff com halteres",3,"8-12",120,"Posterior"],["Leg Curl (Máquina)",4,"10-15",90,"Posterior"],["Extensora (Máquina)",3,"10-15",60,"Quads"],["Elevação pélvica",3,"10-12",120,"Glúteos"],["Panturrilha Máquina (em pé)",4,"10-15",60,"Calf"],["Panturrilha Sentado",4,"15-20",60,"Calf"],["Abdominal máquina",3,"12-15",60,"Abdômen"],["Abdominal reverso",3,"12-15",60,"Abdômen"]]],["upper-c-v3","Upper C","Costas, peito, braços e panturrilhas",[["Remada articulada",4,"8-12",120,"Costas"],["Supino máquina",4,"8-12",120,"Peito"],["Puxada neutra",3,"10-12",90,"Costas"],["Crucifixo (Máquina)",3,"12-15",90,"Peito"],["Elevação Lateral (Halteres)",3,"12-15",60,"Ombros"],["Crucifixo Inverso (Máquina)",3,"12-15",60,"Ombros"],["Rosca Scott",3,"10-12",60,"Bíceps"],["Tríceps (Corda)",3,"10-15",60,"Tríceps"],["Flexão de punho",2,"15-20",60,"Antebraços"],["Panturrilha no leg press",4,"12-20",60,"Calf"]]]].map(([id,name,focus,rows])=>{
  const distribution={}; const exercises=rows.map(([name,sets,reps,rest,muscle],i)=>{
- const target=planDay()<14?Math.max(1,Math.round(sets*.75)):sets;
+ const week=Math.max(0,Math.floor(planDay()/7));
+ const target=week<2?Math.max(1,Math.round(sets*.75)):week===7?Math.max(1,Math.round(sets*.6)):sets;
  distribution[muscle]=(distribution[muscle]||0)+target;
- return {id:id+"-"+i,name,sets:target,reps,rest:rest+"s",rpe:"7",notes:"3 repetições em reserva; não insista em dor no ombro.",muscle,technique:technique[name]||{do:"Movimento controlado, amplitude confortável e carga moderada.",avoid:"Não use impulso nem force amplitude dolorosa."}};
+ return {id:id+"-"+i,name,sets:target,reps,rest:rest+"s",rpe:week<2||week===7?"7":"8",notes:week<2||week===7?"3 repetições em reserva; não insista em dor no ombro.":"2 repetições em reserva; não insista em dor no ombro.",muscle,technique:technique[name]||{do:"Movimento controlado, amplitude confortável e carga moderada.",avoid:"Não use impulso nem force amplitude dolorosa."}};
  }); return {id,name,focus,day:"Ciclo de 5 dias",minutes:90,distribution,exercises};
 });
 const guides = [
@@ -129,8 +130,11 @@ const guides = [
 
 const storageKey = "treino-pro-history-v2";
 const legacyStorageKey = "treino-pro-history-v1";
-const draftKey = "treino-pro-draft-v2";
-let selectedWorkoutId = getSuggestedWorkout().id;
+const draftKey = "treino-pro-draft-v3";
+const activeKey = "treino-pro-active-v3";
+function readActive(){try{return JSON.parse(localStorage.getItem(activeKey))||{}}catch{return {}}}
+const active=readActive();
+let selectedWorkoutId = workouts.some(w=>w.id===active.workoutId)?active.workoutId:getSuggestedWorkout().id;
 let audioContext;
 function unlockAudio() {
   try { const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) return; audioContext ||= new Audio(); if (audioContext.state === "suspended") audioContext.resume().catch(()=>{}); } catch {}
@@ -143,7 +147,8 @@ let timerSeconds = 90;
 let timerTotal = 90;
 let timerInterval = null;
 let timerDeadline = 0;
-let sessionStart = 0;
+let sessionStart = Number(active.startedAt)||0;
+function saveActive(){localStorage.setItem(activeKey,JSON.stringify({workoutId:selectedWorkoutId,startedAt:sessionStart}));}
 let timerContext = "Escolha uma série";
 let draft = loadDraft();
 
@@ -241,7 +246,7 @@ function renderWorkout() {
   const totalSets = workout.exercises.reduce((sum, ex) => sum + ex.sets, 0);
   const doneSets = workout.exercises.reduce((sum, ex) => {
     const sets = draft[workout.id]?.[ex.id] || [];
-    return sum + sets.filter((set) => set.done).length;
+    return sum + sets.slice(0,ex.sets).filter((set) => set?.done).length;
   }, 0);
 
   $("#workoutStats").innerHTML = [
@@ -253,6 +258,9 @@ function renderWorkout() {
   $("#exerciseList").innerHTML = workout.exercises.map(renderExerciseCard).join("");
 }
 
+function safeNumber(v){return /^\d+(?:[.,]\d+)?$/.test(String(v??""))?String(v):"";}
+function numeric(v){return Number(String(v??"").replace(",","."))||0;}
+function lastPerformance(exercise){for(const session of getHistory()){const e=session.entries.find(x=>x.exerciseName===exercise.name);if(e){const sets=e.sets.filter(x=>x.done!==false&&numeric(x.reps)>0);if(sets.length){const max=Number(exercise.reps.split("-").at(-1));const last=numeric(sets[0].weight);const canIncrease=sets.length>=exercise.sets&&sets.every(x=>numeric(x.reps)>=max&&x.rir!==undefined&&x.rir!==""&&numeric(x.rir)>=2)&&!session.shoulderPain;return `Última carga: ${last} kg. ${canIncrease?"Se recuperado e sem dor, considere +2–5% na próxima sessão.":"Mantenha a carga ou ajuste conforme técnica e RIR."}`;}}}return "Sem registro anterior neste exercício.";}
 function renderExerciseCard(exercise) {
   const sets = draft[getWorkout().id]?.[exercise.id] || [];
   const rows = Array.from({ length: exercise.sets }, (_, index) => {
@@ -262,8 +270,9 @@ function renderExerciseCard(exercise) {
       <div class="set-item" data-exercise="${exercise.id}" data-set="${index}" data-rest="${restSeconds}" data-name="${exercise.name}">
         <div class="set-row">
           <span class="set-number">${index + 1}</span>
-          <label><span>kg</span><input inputmode="decimal" aria-label="Peso série ${index + 1}" placeholder="0" value="${current.weight || ""}" data-field="weight" /></label>
-          <label><span>reps</span><input inputmode="numeric" aria-label="Reps série ${index + 1}" placeholder="${exercise.reps}" value="${current.reps || ""}" data-field="reps" /></label>
+          <label><span>kg</span><input inputmode="decimal" aria-label="Peso série ${index + 1}" placeholder="0" value="${safeNumber(current.weight)}" data-field="weight" /></label>
+          <label><span>reps</span><input inputmode="numeric" aria-label="Reps série ${index + 1}" placeholder="${exercise.reps}" value="${safeNumber(current.reps)}" data-field="reps" /></label>
+        <label><span>RIR</span><input inputmode="numeric" aria-label="Repetições em reserva" placeholder="2–3" value="${safeNumber(current.rir)}" data-field="rir" /></label>
         </div>
         <div class="set-tools">
           <button class="mini-button start-rest" type="button">Descanso ${formatTimer(restSeconds)}</button>
@@ -280,7 +289,7 @@ function renderExerciseCard(exercise) {
         <div>
           <p class="muscle-tag">${exercise.muscle}</p>
           <h3>${exercise.name}</h3>
-          <p class="muted">${exercise.notes}</p>
+          <p class="muted">${exercise.notes}</p><p class="muted">${lastPerformance(exercise)}</p>
           <div class="exercise-meta">
             <span class="chip">${exercise.sets} sets</span>
             <span class="chip">${exercise.reps} reps</span>
@@ -302,14 +311,18 @@ function bindEvents() {
   $$(".tab").forEach((tab) => tab.addEventListener("click", () => switchView(tab.dataset.view)));
 
   $("#startTodayBtn").addEventListener("click", () => {
+    if(sessionStart && selectedWorkoutId!==getSuggestedWorkout().id && !confirm("Trocar sessão? O rascunho será mantido."))return;
+    if(selectedWorkoutId!==getSuggestedWorkout().id){sessionStart=0;pauseTimer();}
     selectedWorkoutId = getSuggestedWorkout().id;
+    if(!sessionStart)sessionStart=Date.now();saveActive();
     $("#workoutSelect").value = selectedWorkoutId;
     renderWorkout();
     switchView("workout");
   });
 
   $("#workoutSelect").addEventListener("change", (event) => {
-    selectedWorkoutId = event.target.value;
+    if(sessionStart && event.target.value!==selectedWorkoutId && !confirm("Trocar sessão? As séries digitadas ficam no rascunho, mas o cronômetro será reiniciado.")){event.target.value=selectedWorkoutId;return;}
+    sessionStart=0; pauseTimer(); selectedWorkoutId = event.target.value; saveActive();
     renderWorkout();
   });
 
@@ -345,7 +358,7 @@ function bindEvents() {
   $("#installDialog button").addEventListener("click", () => $("#installDialog").close());
   $("#historyList").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-delete]");
-    if (button) deleteSession(button.dataset.delete);
+    if (button && confirm("Excluir esta sessão do histórico?")) deleteSession(button.dataset.delete);
   });
 }
 
@@ -358,11 +371,12 @@ function switchView(view) {
 
 function updateSet(exerciseId, setIndex, field, value) {
   if (!sessionStart) sessionStart = Date.now();
+  saveActive();
   const workoutId = selectedWorkoutId;
   draft[workoutId] ||= {};
   draft[workoutId][exerciseId] ||= [];
   draft[workoutId][exerciseId][setIndex] ||= {};
-  draft[workoutId][exerciseId][setIndex][field] = value;
+  draft[workoutId][exerciseId][setIndex][field] = field==="done"?value:String(value).replace(/[^0-9.,]/g,"");
   persistDraft();
 }
 
@@ -389,7 +403,7 @@ function saveSession() {
     targetReps: exercise.reps,
     rest: exercise.rest,
     rpe: exercise.rpe,
-    sets: (draft[workout.id]?.[exercise.id] || []).filter((set) => set.done || set.weight || set.reps),
+    sets: (draft[workout.id]?.[exercise.id] || []).slice(0,exercise.sets).filter((set) => set?.done),
   }));
   const completedSets = entries.reduce((sum, entry) => sum + entry.sets.length, 0);
 
@@ -404,12 +418,15 @@ function saveSession() {
     workoutId: workout.id,
     workoutName: workout.name,
     focus: workout.focus,
+    shoulderPain: $("#shoulderPain").checked,
+    recovery: $("#recovery").value,
     durationSeconds: sessionStart ? Math.round((Date.now()-sessionStart)/1000) : null,
     plannedSets: workout.exercises.reduce((sum, exercise) => sum + exercise.sets, 0),
     entries,
   };
   saveHistory([session, ...getHistory()]);
   sessionStart = 0;
+  saveActive();
   pauseTimer();
   delete draft[workout.id];
   persistDraft();
@@ -458,7 +475,7 @@ function pauseTimer() {
 
 function getSessionVolume(session) {
   return session.entries.reduce((total, entry) => {
-    return total + entry.sets.reduce((sum, set) => sum + (Number(set.weight) || 0) * (Number(set.reps) || 0), 0);
+    return total + entry.sets.reduce((sum, set) => sum + (numeric(set.weight)) * (numeric(set.reps)), 0);
   }, 0);
 }
 
@@ -466,7 +483,7 @@ function getMuscleSummary(session) {
   return session.entries.reduce((summary, entry) => {
     summary[entry.muscle] ||= { sets: 0, volume: 0 };
     summary[entry.muscle].sets += entry.sets.length;
-    summary[entry.muscle].volume += entry.sets.reduce((sum, set) => sum + (Number(set.weight) || 0) * (Number(set.reps) || 0), 0);
+    summary[entry.muscle].volume += entry.sets.reduce((sum, set) => sum + (numeric(set.weight)) * (numeric(set.reps)), 0);
     return summary;
   }, {});
 }
@@ -488,8 +505,8 @@ function renderHistoryItem(session) {
   const details = session.entries
     .filter((entry) => entry.sets.length)
     .map((entry) => {
-      const best = entry.sets.reduce((top, set) => Math.max(top, Number(set.weight) || 0), 0);
-      const reps = entry.sets.reduce((sum, set) => sum + (Number(set.reps) || 0), 0);
+      const best = entry.sets.reduce((top, set) => Math.max(top, numeric(set.weight)), 0);
+      const reps = entry.sets.reduce((sum, set) => sum + (numeric(set.reps)), 0);
       return `<div class="history-exercise"><span>${entry.exerciseName}</span><strong>${entry.sets.length}/${entry.targetSets || entry.sets.length} séries · ${reps} reps · ${best || 0} kg máx</strong></div>`;
     })
     .join("");
@@ -508,7 +525,7 @@ function renderHistoryItem(session) {
       </div>
       <div class="history-summary">
         <span>${sets}/${session.plannedSets || sets} séries feitas</span>
-        <span>${Object.keys(muscles).length} grupos</span>
+        <span>${Object.keys(muscles).length} grupos</span><span>${session.durationSeconds==null?"":formatTimer(session.durationSeconds)+" min"}</span>
       </div>
       <div class="exercise-meta">${muscleRows}</div>
       <div class="history-detail">${details}</div>
@@ -588,7 +605,7 @@ function renderChart() {
   const points = getHistory().slice().reverse().map((session) => {
     const entry = session.entries.find((item) => item.exerciseName === selected);
     if (!entry) return null;
-    const volume = entry.sets.reduce((sum, set) => sum + (Number(set.weight) || 0) * (Number(set.reps) || 0), 0);
+    const volume = entry.sets.reduce((sum, set) => sum + (numeric(set.weight)) * (numeric(set.reps)), 0);
     return { label: new Date(session.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }), volume };
   }).filter(Boolean).slice(-8);
 
@@ -642,18 +659,18 @@ function renderBalanceReport() {
   const max = Math.max(...plannedValues);
   const diagnostics = Object.entries(totals).map(([muscle, item]) => {
     const ratio = item.planned / average;
-    const doneRatio = item.done && item.planned ? item.done / item.planned : null;
+    const doneRatio = getHistory().some(x=>workouts.some(w=>w.id===x.workoutId)) && item.planned ? item.done / item.planned : null;
     let status = "Bom";
-    let reason = `${item.planned} séries planejadas, perto da média semanal de ${average.toFixed(1)}.`;
+    let reason = `${item.planned} séries planejadas, perto da média do ciclo de ${average.toFixed(1)}.`;
     let action = "Mantenha progressão normal.";
     if (ratio < 0.65) {
       status = "Baixo";
       reason = `${muscle} recebe ${item.planned} séries, bem abaixo da média (${average.toFixed(1)}). Pode evoluir mais devagar que os grupos maiores.`;
-      action = `Adicione 2-3 séries semanais de ${muscle} ou reduza volume dos grupos mais altos por 1 microciclo.`;
+      action = `Adicione 2-3 séries por ciclo de ${muscle} ou reduza volume dos grupos mais altos por 1 microciclo.`;
     } else if (ratio > 1.55) {
       status = "Alto";
       reason = `${muscle} recebe ${item.planned} séries, muito acima da média. Pode acumular fadiga e limitar recuperação.`;
-      action = `Considere tirar 2-4 séries de ${muscle} na semana seguinte ou aplicar deload parcial.`;
+      action = `Considere tirar 2-4 séries de ${muscle} no ciclo seguinte ou aplicar deload parcial.`;
     } else if (doneRatio !== null && doneRatio < 0.75) {
       status = "Incompleto";
       reason = `Nos registros recentes você completou ${item.done}/${item.planned} séries planejadas para ${muscle}.`;
@@ -665,7 +682,7 @@ function renderBalanceReport() {
 
   $("#balanceReport").innerHTML = `
     <h3>${unbalanced.length ? "Diagnóstico: precisa de ajuste fino" : "Diagnóstico: plano bem distribuído"}</h3>
-    <p class="muted">${unbalanced.length ? "O app compara séries planejadas por grupo com a média semanal e também olha o histórico recente salvo." : "Nenhum grupo ficou fora da faixa esperada. Continue registrando para validar pela execução real."}</p>
+    <p class="muted">${unbalanced.length ? "O app compara séries planejadas por grupo com a média do ciclo e também olha o histórico recente salvo." : "Nenhum grupo ficou fora da faixa esperada. Continue registrando para validar pela execução real."}</p>
     <div class="report-list">
       ${diagnostics.map((item) => `
         <div class="diagnostic-card ${item.status.toLowerCase()}">
@@ -694,6 +711,7 @@ function getWeeklyPlanTotals() {
 function getRecentPerformedTotals() {
   const latestByWorkout = {};
   getHistory().forEach((session) => {
+    if(!workouts.some(w=>w.id===session.workoutId))return;
     latestByWorkout[session.workoutId] ||= session;
   });
   return Object.values(latestByWorkout).reduce((totals, session) => {
