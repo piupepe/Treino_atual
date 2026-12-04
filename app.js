@@ -109,6 +109,106 @@ const technique = {
   },
 };
 
+const exerciseVideos = {
+  "Supino máquina": [
+    "pPp5U-14RUo",
+    "Supino vertical na máquina"
+  ],
+  "Remada com apoio peitoral": [
+    "dCElUifELSI",
+    "Remada sentada com apoio de peito"
+  ],
+  "Supino Inclinado (Halteres)": [
+    "b9yWOPLO_CQ",
+    "Supino inclinado com halteres"
+  ],
+  "Remada baixa neutra": [
+    "HpWWreyaBN0",
+    "Remada na polia: use a pegada neutra"
+  ],
+  "Elevação Lateral (Halteres)": [
+    "IwWvZ0rlNXs",
+    "Elevação lateral com halteres"
+  ],
+  "Rosca martelo": [
+    "0qkQy8V2FC0",
+    "Rosca martelo com halteres"
+  ],
+  "Tríceps (Corda)": [
+    "3gYbjJ5ZoJM",
+    "Tríceps na corda"
+  ],
+  "Rosca inversa": [
+    "jbSr9CzJPmA",
+    "Rosca inversa"
+  ],
+  "Leg Press 45° (Máquina)": [
+    "EiltwxxREDc",
+    "Leg press 45 graus"
+  ],
+  "Stiff com halteres": [
+    "9-ddTPZ5gok",
+    "Stiff com halteres — demonstração aos 7 min",
+    420
+  ],
+  "Leg Curl (Máquina)": [
+    "2-ULaRrQa7c",
+    "Mesa flexora (deitado)"
+  ],
+  "Extensora (Máquina)": [
+    "el3oHblB5DM",
+    "Cadeira extensora"
+  ],
+  "Elevação pélvica": [
+    "ptK0azwOXwM",
+    "Elevação pélvica e variações"
+  ],
+  "Panturrilha Máquina (em pé)": [
+    "824pMjvGXgc",
+    "Panturrilha em pé na máquina"
+  ],
+  "Panturrilha Sentado": [
+    "jMWs_p-W9gY",
+    "Panturrilha sentada"
+  ],
+  "Abdominal máquina": [
+    "vzpXQxRE34s",
+    "Máquina abdominal — demonstração em japonês; confira o modelo"
+  ],
+  "Abdominal reverso": [
+    "XY8KzdDcMFg",
+    "Reverse crunch — demonstração em inglês"
+  ],
+  "Remada articulada": [
+    "dCElUifELSI",
+    "Remada articulada com apoio de peito"
+  ],
+  "Puxada neutra": [
+    "pJM_rHhluK8",
+    "Puxada vertical: use o triângulo/pegada neutra"
+  ],
+  "Crucifixo (Máquina)": [
+    "FzCnfD0gOXo",
+    "Peck deck"
+  ],
+  "Crucifixo Inverso (Máquina)": [
+    "EaQy_Xn0SNw",
+    "Crucifixo inverso na máquina"
+  ],
+  "Rosca Scott": [
+    "zpTK6eihdSA",
+    "Rosca Scott e variações"
+  ],
+  "Flexão de punho": [
+    "3PDPiCoWF-Y",
+    "Flexão de punho"
+  ],
+  "Panturrilha no leg press": [
+    "wCXvfH_-BLg",
+    "Panturrilha no leg press"
+  ]
+};
+function exerciseVideoHtml(name){const v=exerciseVideos[name];if(!v)return "";const href="https://www.youtube.com/watch?v="+v[0]+(v[2]?"&amp;t="+v[2]+"s":"");return '<a class="exercise-video-link" href="'+href+'" target="_blank" rel="noopener noreferrer">▶ Assistir execução no YouTube</a><small class="exercise-video-caption">'+v[1]+' · requer internet. Confira o equipamento.</small>';}
 const planStart = Date.UTC(2026,11,3);
 function planDay(){ const d=new Date(); return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-planStart)/86400000); }
 const workouts = [["upper-a-v3","Upper A","Peito, costas e antebraços",[["Supino máquina",4,"8-12",120,"Peito"],["Remada com apoio peitoral",4,"8-12",120,"Costas"],["Supino Inclinado (Halteres)",3,"10-12",120,"Peito"],["Remada baixa neutra",3,"10-12",90,"Costas"],["Elevação Lateral (Halteres)",3,"12-15",60,"Ombros"],["Rosca martelo",3,"10-12",60,"Bíceps"],["Tríceps (Corda)",3,"10-15",60,"Tríceps"],["Rosca inversa",3,"12-15",60,"Antebraços"]]],["lower-b-v3","Lower B","Pernas e abdômen",[["Leg Press 45° (Máquina)",3,"8-12",120,"Quads"],["Stiff com halteres",3,"8-12",120,"Posterior"],["Leg Curl (Máquina)",4,"10-15",90,"Posterior"],["Extensora (Máquina)",3,"10-15",60,"Quads"],["Elevação pélvica",3,"10-12",120,"Glúteos"],["Panturrilha Máquina (em pé)",4,"10-15",60,"Calf"],["Panturrilha Sentado",4,"15-20",60,"Calf"],["Abdominal máquina",3,"12-15",60,"Abdômen"],["Abdominal reverso",3,"12-15",60,"Abdômen"]]],["upper-c-v3","Upper C","Costas, peito, braços e panturrilhas",[["Remada articulada",4,"8-12",120,"Costas"],["Supino máquina",4,"8-12",120,"Peito"],["Puxada neutra",3,"10-12",90,"Costas"],["Crucifixo (Máquina)",3,"12-15",90,"Peito"],["Elevação Lateral (Halteres)",3,"12-15",60,"Ombros"],["Crucifixo Inverso (Máquina)",3,"12-15",60,"Ombros"],["Rosca Scott",3,"10-12",60,"Bíceps"],["Tríceps (Corda)",3,"10-15",60,"Tríceps"],["Flexão de punho",2,"15-20",60,"Antebraços"],["Panturrilha no leg press",4,"12-20",60,"Calf"]]]].map(([id,name,focus,rows])=>{
@@ -302,6 +402,7 @@ function renderExerciseCard(exercise) {
         <div><strong>Execução correta</strong><p>${exercise.technique.do}</p></div>
         <div><strong>Não faça</strong><p>${exercise.technique.avoid}</p></div>
       </div>
+      ${exerciseVideoHtml(exercise.name)}
       <div class="set-grid">${rows}</div>
     </article>
   `;
